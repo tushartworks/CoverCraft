@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoverCraft — Book Cover Generator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;600;700&family=Roboto+Slab:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/unsplash.css">
+</head>
+<body>
+
+  <!-- ─── HEADER: Logo left · Mode tabs center · Spacer right ─── -->
+  <header class="app-header">
+    <div class="header-inner">
+
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="2" width="18" height="26" rx="3" stroke="currentColor" stroke-width="2" fill="none"/>
+          <rect x="10" y="4" width="18" height="26" rx="3" stroke="currentColor" stroke-width="2" fill="var(--accent)" opacity="0.15"/>
+          <line x1="8" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="15" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="app-title">CoverCraft</span>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Generation mode">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="auto-panel" id="tab-auto" data-mode="auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Auto
+        </button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="manual-panel" id="tab-manual" data-mode="manual">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Manual
+        </button>
+      </nav>
+
+      <div class="header-spacer"></div>
+    </div>
+  </header>
+
+  <!-- ─── MAIN ─── -->
+  <main class="main-content">
+    <div class="split-layout">
+
+      <!-- ══════════════════════════════════════════════
+           LEFT PANEL — Settings
+      ══════════════════════════════════════════════ -->
+      <div class="panel-left">
+        <div class="panel-scroll">
+
+          <!-- ═══════════ AUTO MODE ═══════════ -->
+          <section id="auto-panel" class="mode-panel" role="tabpanel" aria-labelledby="tab-auto">
+
+            <!-- Style Prompt -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">✦</span>
+                <span class="section-name">Style Prompt</span>
+              </div>
+              <div class="section-body">
+                <textarea id="auto-prompt" rows="3" placeholder="Describe your cover — e.g. 'dark moody thriller' or 'warm pastel children's book with nature theme'" maxlength="300"></textarea>
+                <p class="prompt-hint">Keywords like <em>nature, dark, pastel, gradient, abstract</em> auto-fetch a matching Unsplash background</p>
+                <div class="auto-img-status hidden" id="auto-img-status">
+                  <div class="auto-img-preview">
+                    <img id="auto-img-thumb" alt="Auto-fetched background" />
+                    <button class="auto-img-clear" id="auto-img-clear" title="Remove image">✕</button>
+                  </div>
+                  <span class="auto-img-label" id="auto-img-label">Background from Unsplash</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1 · Thumbnail Details -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">1</span>
+                <span class="section-name">Thumbnail Details</span>
+              </div>
+              <div class="section-body">
+                <div class="field-group">
+                  <label class="field-label" for="auto-title">Book Title <span class="required">*</span></label>
+                  <input type="text" id="auto-title" placeholder="Enter the book title" maxlength="120">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="auto-author">Author</label>
+                  <input type="text" id="auto-author" placeholder="e.g. Jane Doe" maxlength="120">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 · Canvas Size -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">2</span>
+                <span class="section-name">Canvas Size</span>
+              </div>
+              <div class="section-body">
+                <div class="dimension-cards" role="radiogroup" aria-label="Cover dimensions">
+                  <button class="dim-card selected" role="radio" aria-checked="true" data-dim="portrait">
+                    <div class="dim-visual dim-portrait"></div>
+                    <span class="dim-name">Portrait</span>
+                  </button>
+                  <button class="dim-card" role="radio" aria-checked="false" data-dim="square">
+                    <div class="dim-visual dim-square"></div>
+                    <span class="dim-name">Square</span>
+                  </button>
+                  <button class="dim-card" role="radio" aria-checked="false" data-dim="landscape">
+                    <div class="dim-visual dim-landscape"></div>
+                    <span class="dim-name">Landscape</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </section>
+          <!-- /auto-panel -->
+
+
+          <!-- ═══════════ MANUAL MODE ═══════════ -->
+          <section id="manual-panel" class="mode-panel hidden" role="tabpanel" aria-labelledby="tab-manual">
+
+            <!-- 1 · Thumbnail Details -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">1</span>
+                <span class="section-name">Thumbnail Details</span>
+              </div>
+              <div class="section-body">
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="input-title">Book Title <span class="required">*</span></label>
+                    <div class="align-toggle" id="title-align" role="radiogroup" aria-label="Title alignment">
+                      <button class="align-btn" data-align="left" aria-checked="false" title="Left">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                      </button>
+                      <button class="align-btn selected" data-align="center" aria-checked="true" title="Center">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                      </button>
+                      <button class="align-btn" data-align="right" aria-checked="false" title="Right">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="input-title" rows="2" placeholder="Enter the book title" maxlength="240"></textarea>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="input-volume">Volume / Edition <span class="optional">(Optional)</span></label>
+                    <div class="align-toggle" id="volume-align" role="radiogroup">
+                      <button class="align-btn" data-align="left" aria-checked="false" title="Left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+                      <button class="align-btn selected" data-align="center" aria-checked="true" title="Center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+                      <button class="align-btn" data-align="right" aria-checked="false" title="Right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg></button>
+                    </div>
+                  </div>
+                  <input type="text" id="input-volume" placeholder="e.g. Volume 1, 2nd Edition" maxlength="60">
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="input-author">Author <span class="optional">(Optional)</span></label>
+                    <div class="align-toggle" id="author-align" role="radiogroup">
+                      <button class="align-btn" data-align="left" aria-checked="false" title="Left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+                      <button class="align-btn selected" data-align="center" aria-checked="true" title="Center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+                      <button class="align-btn" data-align="right" aria-checked="false" title="Right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg></button>
+                    </div>
+                  </div>
+                  <input type="text" id="input-author" placeholder="e.g. Jane Doe & John Smith" maxlength="120">
+                </div>
+
+              </div>
+            </div>
+
+            <!-- 2 · Canvas Size -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">2</span>
+                <span class="section-name">Canvas Size</span>
+              </div>
+              <div class="section-body">
+                <div class="dimension-cards" role="radiogroup" aria-label="Cover dimensions">
+                  <button class="dim-card selected" role="radio" aria-checked="true" data-dim="portrait">
+                    <div class="dim-visual dim-portrait"></div>
+                    <span class="dim-name">Portrait</span>
+                  </button>
+                  <button class="dim-card" role="radio" aria-checked="false" data-dim="square">
+                    <div class="dim-visual dim-square"></div>
+                    <span class="dim-name">Square</span>
+                  </button>
+                  <button class="dim-card" role="radio" aria-checked="false" data-dim="landscape">
+                    <div class="dim-visual dim-landscape"></div>
+                    <span class="dim-name">Landscape</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 · Appearance -->
+            <div class="settings-section anim-item">
+              <div class="section-label">
+                <span class="section-badge">3</span>
+                <span class="section-name">Appearance</span>
+              </div>
+              <div class="section-body appearance-body">
+
+                <!-- ── 3a Background ── -->
+                <div class="appear-block">
+                  <div class="appear-block-title">Background</div>
+                  <div class="bg-mode-tabs">
+                    <button class="bg-mode-tab active" data-bg="solid">Solid Color</button>
+                    <button class="bg-mode-tab" data-bg="image">Background Image</button>
+                  </div>
+
+                  <!-- Solid Color panel -->
+                  <div class="bg-solid-panel" id="bg-solid-panel">
+                    <span class="color-chip-inline">
+                      <input type="color" id="solid-bg-color" value="#362190">
+                      <span class="color-hex" id="solid-bg-hex">#362190</span>
+                    </span>
+                  </div>
+
+                  <!-- Image panel -->
+                  <div class="bg-image-panel hidden" id="bg-image-panel">
+                    <div class="image-source-tabs">
+                      <button class="img-tab active" data-src="upload">Upload File</button>
+                      <button class="img-tab unsp-tab" data-src="unsplash">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 6.75V0h9v6.75h-9zm9 3.75H24V24H0V10.5h7.5v6.75h9V10.5z"/></svg>
+                        Unsplash
+                      </button>
+                    </div>
+
+                    <!-- Upload zone -->
+                    <div class="upload-zone" id="upload-zone">
+                      <input type="file" id="bg-file" accept="image/*" hidden>
+                      <div class="upload-placeholder">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                        <span>Drag & drop or <em>browse</em></span>
+                        <span class="upload-hint">PNG, JPG, WebP — any resolution</span>
+                      </div>
+                      <div class="upload-preview hidden">
+                        <img id="bg-preview-img" alt="Uploaded background preview">
+                        <button class="btn-remove-img" aria-label="Remove image">✕</button>
+                      </div>
+                    </div>
+
+                    <!-- Unsplash zone -->
+                    <div class="unsplash-zone hidden" id="unsplash-zone">
+                      <div class="unsp-search-row">
+                        <div class="unsp-search-wrap">
+                          <svg class="unsp-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                          <input type="text" id="unsplash-search-input" class="unsp-search-input" placeholder="Search free photos…" autocomplete="off" maxlength="120" />
+                          <button class="unsp-search-btn" id="btn-unsplash-search">
+                            <span class="unsp-btn-label">Search</span>
+                            <span class="unsp-btn-spinner hidden"></span>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="unsp-cats" id="unsp-cats" role="group" aria-label="Photo categories"></div>
+                      <div class="unsp-grid" id="unsp-grid" role="list">
+                        <div class="unsp-empty" id="unsp-empty">
+                          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"><path d="M7.5 6.75V0h9v6.75h-9zm9 3.75H24V24H0V10.5h7.5v6.75h9V10.5z"/></svg>
+                          <p>Search or pick a category</p>
+                        </div>
+                      </div>
+                      <button class="unsp-load-more hidden" id="unsp-load-more">Load more photos</button>
+                      <p class="unsp-credit">Free photos from <a href="https://unsplash.com/?utm_source=covercraft&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>
+                    </div>
+
+                  </div><!-- /bg-image-panel -->
+                </div><!-- /appear-block Background -->
+
+                <!-- ── 3b Text ── -->
+                <div class="appear-block">
+                  <div class="appear-block-title">Text</div>
+
+                  <div class="field-row-2">
+                    <div class="field-group">
+                      <label class="field-label" for="font-select">Font</label>
+                      <div class="select-wrap">
+                        <select id="font-select">
+                          <option value="Roboto">Roboto</option>
+                          <option value="Rubik">Rubik</option>
+                          <option value="Roboto Slab">Roboto Slab</option>
+                          <option value="Open Sans">Open Sans</option>
+                          <option value="Noto Sans">Noto Sans</option>
+                          <option value="Poppins" selected>Poppins</option>
+                          <option value="Inter">Inter</option>
+                        </select>
+                        <svg class="select-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">Font Size</label>
+                    <div class="range-control">
+                      <span class="range-end-label">S</span>
+                      <input type="range" id="font-size-slider" min="12" max="72" value="24" step="1">
+                      <span class="range-end-label">L</span>
+                      <span class="range-value" id="font-size-value">24 px</span>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">Line Height</label>
+                    <div class="range-control">
+                      <input type="range" id="line-height-slider" min="100" max="200" value="125" step="5">
+                      <span class="range-value" id="line-height-value">1.25</span>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">Color &amp; Style</label>
+                    <div class="font-color-row">
+                      <span class="color-chip-inline">
+                        <input type="color" id="font-color" value="#FFFFFF">
+                        <span class="color-hex" id="font-color-hex">#FFFFFF</span>
+                      </span>
+                      <div class="format-btns">
+                        <button class="fmt-btn active" data-fmt="bold" title="Bold"><strong>B</strong></button>
+                        <button class="fmt-btn" data-fmt="italic" title="Italic"><em>I</em></button>
+                        <button class="fmt-btn" data-fmt="underline" title="Underline"><u>U</u></button>
+                      </div>
+                    </div>
+                  </div>
+                </div><!-- /appear-block Text -->
+
+                <!-- ── 3c Gradient Overlay ── -->
+                <div class="appear-block">
+                  <div class="appear-block-header">
+                    <div class="appear-block-header-text">
+                      <div class="appear-block-title">Gradient Overlay</div>
+                      <div class="appear-block-help">Adds depth — helps text stand out over images</div>
+                    </div>
+                    <label class="toggle-switch" aria-label="Toggle gradient overlay">
+                      <input type="checkbox" id="gradient-enabled" checked>
+                      <span class="toggle-knob"></span>
+                    </label>
+                  </div>
+
+                  <div class="gradient-controls" id="gradient-controls">
+                    <div class="gradient-row">
+                      <div class="field-group">
+                        <label class="field-label">Start color</label>
+                        <span class="color-chip-inline">
+                          <input type="color" id="gradient-start-color" value="#000000">
+                          <span class="color-hex" id="gradient-start-hex">#000000</span>
+                        </span>
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label">Opacity</label>
+                        <div class="range-control">
+                          <input type="range" id="gradient-start-opacity" min="0" max="100" value="60" step="1">
+                          <span class="range-value" id="gradient-start-opacity-value">60%</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="gradient-row">
+                      <div class="field-group">
+                        <label class="field-label">End color</label>
+                        <span class="color-chip-inline">
+                          <input type="color" id="gradient-end-color" value="#362190">
+                          <span class="color-hex" id="gradient-end-hex">#362190</span>
+                        </span>
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label">Opacity</label>
+                        <div class="range-control">
+                          <input type="range" id="gradient-end-opacity" min="0" max="100" value="80" step="1">
+                          <span class="range-value" id="gradient-end-opacity-value">80%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div><!-- /appear-block Gradient -->
+
+              </div><!-- /appearance-body -->
+            </div><!-- /settings-section Appearance -->
+
+          </section>
+          <!-- /manual-panel -->
+
+        </div><!-- /panel-scroll -->
+      </div><!-- /panel-left -->
+
+
+      <!-- ══════════════════════════════════════════════
+           RIGHT PANEL — Live Preview
+      ══════════════════════════════════════════════ -->
+      <div class="panel-right">
+
+        <div class="preview-top-bar">
+          <div class="preview-top-bar-left">
+            <h2 class="preview-heading">Live Preview</h2>
+            <span class="preview-pulse" id="preview-pulse" aria-hidden="true"></span>
+          </div>
+          <p class="preview-sub">Updates as you type</p>
+        </div>
+
+        <!-- 3 live preview cards (always visible) -->
+        <div class="preview-grid" id="preview-grid" role="radiogroup" aria-label="Cover preview selection">
+          <div class="preview-card" role="radio" aria-checked="false" data-index="0" tabindex="0">
+            <span class="layout-badge">Classic Centered</span>
+            <canvas class="preview-canvas"></canvas>
+            <button class="btn-select">Select this cover</button>
+          </div>
+          <div class="preview-card" role="radio" aria-checked="false" data-index="1" tabindex="0">
+            <span class="layout-badge">Top Banner</span>
+            <canvas class="preview-canvas"></canvas>
+            <button class="btn-select">Select this cover</button>
+          </div>
+          <div class="preview-card" role="radio" aria-checked="false" data-index="2" tabindex="0">
+            <span class="layout-badge">Bold Bottom</span>
+            <canvas class="preview-canvas"></canvas>
+            <button class="btn-select">Select this cover</button>
+          </div>
+        </div>
+
+        <!-- Download area -->
+        <section id="download-area" class="hidden">
+          <div class="download-layout">
+            <div class="final-preview-wrap">
+              <canvas id="final-canvas"></canvas>
+            </div>
+            <div class="download-actions">
+              <div class="download-dropdown" id="download-dropdown">
+                <button class="btn-download-main" id="btn-download">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download
+                  <svg class="dd-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="dd-menu hidden" id="dd-menu">
+                  <button class="dd-item" id="btn-dl-png">PNG — lossless</button>
+                  <button class="dd-item" id="btn-dl-jpg">JPEG — smaller file</button>
+                </div>
+              </div>
+              <button class="btn-regenerate" id="btn-regenerate">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /panel-right -->
+
+    </div><!-- /split-layout -->
+  </main>
+
+  <div id="toast-container" aria-live="polite"></div>
+  <script type="module" src="scripts/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+/* ═══════════════════════════════════════════════════════════
+   CoverCraft — Unsplash Panel + Scroll-Stopping Preview Cards
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Unsplash Tab badge ──────────────────────────────────── */
+.img-tab.unsp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── Unsplash Zone Container ─────────────────────────────── */
+.unsplash-zone {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Search Bar ──────────────────────────────────────────── */
+.unsp-search-row {
+  position: relative;
+}
+
+.unsp-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.unsp-search-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.unsp-search-icon {
+  flex-shrink: 0;
+  margin-left: 12px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.unsp-search-input {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+  background: transparent;
+  color: var(--text);
+  min-width: 0;
+}
+
+.unsp-search-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 36px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-inverse);
+  background: var(--accent);
+  border: none;
+  border-left: 1.5px solid var(--accent);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+  letter-spacing: 0.01em;
+}
+
+.unsp-search-btn:hover { background: var(--accent-hover); }
+.unsp-search-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.unsp-btn-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Category Chips ──────────────────────────────────────── */
+.unsp-cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.unsp-cat {
+  padding: 4px 11px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: 100px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--duration) var(--ease);
+  letter-spacing: 0.01em;
+}
+
+.unsp-cat:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.unsp-cat.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px var(--accent-ring);
+}
+
+/* ── Image Grid ──────────────────────────────────────────── */
+.unsp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.unsp-grid::-webkit-scrollbar { width: 4px; }
+.unsp-grid::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+/* Empty state */
+.unsp-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* ── Skeleton cards ──────────────────────────────────────── */
+.unsp-skeleton {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-light) 50%, var(--bg-hover) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* ── Image Card ──────────────────────────────────────────── */
+.unsp-img-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 3/4;
+  background-color: var(--border-light); /* dominant color set via style= */
+  outline: 2px solid transparent;
+  transition: outline-color var(--duration) var(--ease),
+              transform 0.22s var(--ease),
+              box-shadow 0.22s var(--ease);
+}
+
+.unsp-img-card:hover {
+  transform: scale(1.025);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  z-index: 2;
+}
+
+.unsp-img-card.selected {
+  outline-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 6px 20px var(--accent-ring);
+}
+
+.unsp-img-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s var(--ease);
+}
+
+.unsp-img-card:hover img { transform: scale(1.04); }
+
+/* Overlay on hover */
+.unsp-img-card .unsp-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.12) 55%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.22s var(--ease);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8px 7px;
+  gap: 5px;
+}
+
+.unsp-img-card:hover .unsp-overlay { opacity: 1; }
+
+/* Attribution text inside overlay */
+.unsp-photographer {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.unsp-photographer a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.unsp-photographer a:hover { text-decoration: underline; }
+
+/* "Use Photo" CTA */
+.unsp-use-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: background var(--duration) var(--ease), transform var(--duration) var(--ease);
+  transform: translateY(4px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.unsp-img-card:hover .unsp-use-btn { transform: translateY(0); }
+.unsp-use-btn:hover { background: var(--accent-hover); }
+
+.unsp-use-btn.loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Loading spinner inside use btn */
+.unsp-use-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* Selected check badge */
+.unsp-check-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  font-size: 0.65rem;
+  font-weight: 900;
+  z-index: 3;
+}
+
+.unsp-img-card.selected .unsp-check-badge { display: flex; }
+
+/* ── Load More button ────────────────────────────────────── */
+.unsp-load-more {
+  width: 100%;
+  padding: 9px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+}
+
+.unsp-load-more:hover {
+  border-color: var(--accent);
+  background: rgba(55,48,163,0.12);
+}
+
+.unsp-load-more:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Setup / API Key Card ────────────────────────────────── */
+.unsp-setup-card {
+  padding: 18px 16px;
+  background: linear-gradient(135deg, #f0f0ff 0%, #f5f5f7 100%);
+  border: 1.5px solid var(--accent-ring);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.unsp-setup-logo {
+  width: 44px;
+  height: 44px;
+  background: #111;
+  color: #fff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unsp-setup-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.unsp-setup-card p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.unsp-setup-steps {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+.unsp-setup-steps a {
+  color: var(--accent-light);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.unsp-setup-steps a:hover { text-decoration: underline; }
+
+.unsp-setup-steps code {
+  background: rgba(55,48,163,0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.unsp-key-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.unsp-key-input {
+  flex: 1;
+  padding: 8px 12px !important;
+  font-family: 'SF Mono', 'Fira Code', monospace !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.03em;
+  border: 1.5px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.unsp-key-input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-ring) !important;
+}
+
+.unsp-key-btn {
+  flex-shrink: 0;
+  padding: 0 14px;
+  height: 36px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration);
+}
+
+.unsp-key-btn:hover { background: var(--accent-hover); }
+.unsp-key-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.unsp-setup-note {
+  font-size: 0.7rem !important;
+  color: var(--text-tertiary) !important;
+}
+
+/* ── Attribution credit ──────────────────────────────────── */
+.unsp-credit {
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.unsp-credit a {
+  color: var(--accent-light);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.unsp-credit a:hover { text-decoration: underline; }
+
+/* ── Currently selected Unsplash image strip ─────────────── */
+.unsp-selected-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--accent-subtle);
+  border: 1.5px solid var(--accent-ring);
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+}
+
+.unsp-selected-strip img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.unsp-selected-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.unsp-selected-info .name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unsp-selected-info .credit {
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+.unsp-selected-info .credit a {
+  color: var(--accent-light);
+  text-decoration: none;
+}
+
+.unsp-clear-btn {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.08);
+  border: none;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: background var(--duration);
+}
+
+.unsp-clear-btn:hover { background: var(--error); color: #fff; }
+
+/* ══════════════════════════════════════════════════════════
+   SCROLL-STOPPING PREVIEW CARDS — Complete redesign
+   ══════════════════════════════════════════════════════════ */
+
+/* Override the basic preview grid to be more dramatic */
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* The card itself */
+.preview-card {
+  position: relative;
+  background: #1a1a2e;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s var(--ease),
+    border-color 0.2s var(--ease);
+  outline: none;
+  /* Rich shadow by default */
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.preview-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow:
+    0 20px 50px rgba(55,48,163,0.22),
+    0 8px 20px rgba(0,0,0,0.15),
+    0 2px 6px rgba(0,0,0,0.08);
+  border-color: rgba(79,70,229,0.4);
+}
+
+.preview-card[aria-checked="true"] {
+  border-color: var(--accent);
+  transform: translateY(-4px) scale(1.01);
+  box-shadow:
+    0 0 0 4px var(--accent-ring),
+    0 16px 40px rgba(55,48,163,0.28),
+    0 4px 12px rgba(0,0,0,0.12);
+  animation: none; /* override the ring pulse — static glow instead */
+}
+
+/* Canvas inside card */
+.preview-canvas {
+  width: 100%;
+  display: block;
+  border-radius: 12px 12px 0 0;
+  background: var(--bg-hover);
+}
+
+/* Layout badge — pill at top-left */
+.layout-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.95);
+  background: rgba(10, 10, 20, 0.60);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 100px;
+  z-index: 3;
+  transition: opacity 0.2s;
+}
+
+/* Hover: fade badge to let canvas breathe */
+.preview-card:hover .layout-badge { opacity: 0.7; }
+
+/* Card hover overlay — subtle cinematic vignette on hover */
+.preview-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(to bottom, transparent 60%, rgba(55,48,163,0.18) 100%);
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.preview-card:hover::before { opacity: 1; }
+
+/* Number indicator badge — top-right */
+.preview-card::after {
+  content: attr(data-index);
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(6px);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,255,255,0.2);
+  z-index: 3;
+  transition: background 0.2s, color 0.2s;
+}
+
+.preview-card[aria-checked="true"]::after {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  content: '✓';
+}
+
+/* Select button at bottom */
+.btn-select {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--bg-surface);
+  border: none;
+  border-top: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+  letter-spacing: 0.02em;
+  position: relative;
+  z-index: 2;
+}
+
+.btn-select:hover { background: var(--accent-subtle); }
+
+.preview-card[aria-checked="true"] .btn-select {
+  background: var(--accent);
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+/* ── Entrance animation for cards ── */
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(28px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+.preview-card {
+  animation: cardRise 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) both;
+}
+
+.preview-card:nth-child(1) { animation-delay: 0.05s; }
+.preview-card:nth-child(2) { animation-delay: 0.15s; }
+.preview-card:nth-child(3) { animation-delay: 0.25s; }
+
+/* ── Download area — final card ── */
+.final-preview-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--border-light),
+    0 8px 32px rgba(0,0,0,0.12),
+    0 2px 8px rgba(0,0,0,0.06);
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.final-preview-wrap:hover {
+  box-shadow:
+    0 0 0 1px var(--accent-ring),
+    0 16px 48px rgba(55,48,163,0.2),
+    0 4px 16px rgba(0,0,0,0.1);
+}
